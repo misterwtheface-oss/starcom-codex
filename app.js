@@ -264,7 +264,7 @@ const RENDER = {
     const s = state.f.sort || "name";
     rows = sortBy(rows, s === "name" ? byName("module") : (a, b) => (b[s] || 0) - (a[s] || 0));
     return listTable(rows, "module", [
-      { key: "key", label: "Key stat", get: (m) => (m.stats && m.stats[0] ? `${fmt(m.stats[0].v)} <small>${esc(m.stats[0].u)}</small>` : "") },
+      { key: "key", label: "Key stat", get: (m) => { const k = (m.stats || []).find((x) => x.v); return k ? `${fmt(k.v)} <small>${esc(k.u)}</small>` : ""; } },
       { key: "hp", label: "Health", bar: 1, get: (m) => m.hp },
     ], { thumb: (m) => m.icon, sub: (m) => esc(m.cat || titleCase(m.type)) + ` · ${fmt(m.size)} hex` });
   },
@@ -336,6 +336,7 @@ const RENDER = {
     const r = D.ref;
     const res = r.resources.slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
     return `<section class="panel"><h3>Resources</h3><div class="list" style="--cols:2"><div class="lr lh"><span>Name</span><span>Symbol</span><span class="num">Trade value</span></div>${res.map((x) => `<div class="lr"><span class="nm">${resIcon(x.id)}${esc(x.name)}</span><span class="tx">${esc(x.sym || "")}</span><span class="num">${bar(x.value, Math.max(...res.map((y) => y.value || 0)))}</span></div>`).join("")}</div></section>
+      ${weaponPanel()}
       <section class="panel"><h3>How stat bonuses work</h3><dl class="kv"><dt>Percent stats</dt><dd>${esc(r.rules["mult(v)"])}</dd><dt>Chance stats</dt><dd>${esc(r.rules["asym(v)"])}</dd><dt>Stacking</dt><dd>${esc(r.rules.stacking || "")}</dd></dl></section>
       <section class="panel"><h3>Ship stats panel</h3><dl class="kv">${r.shown.filter((s) => s.name).map((s) => `<dt>${esc(s.name)}</dt><dd>${esc(s.tooltip || "")}</dd>`).join("")}</dl></section>
       <section class="panel"><h3>Stats</h3><div class="list" style="--cols:2"><div class="lr lh"><span>Stat</span><span>Kind</span><span>Effect</span></div>${r.stats.filter((s) => !s.hidden).map((s) => `<div class="lr"><span class="nm">${esc(titleCase(s.id))}</span><span class="tx">${esc(String(s.kind || "").replace(/_/g, " "))}</span><span class="tx">${esc(s.formula || "")}</span></div>`).join("")}</div></section>
@@ -366,7 +367,25 @@ function searchAll() {
 }
 
 // ---------------------------------------------------------------- details
-const kv = (pairs) => `<dl class="kv">${pairs.filter((p) => p[1] !== undefined && p[1] !== null && p[1] !== "").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
+const weaponName = (kind, type) => ((D.weapons[kind] || []).find((w) => w.type === type) || { name: titleCase(type || "") }).name;
+function weaponPanel() {
+  const W = D.weapons;
+  const who = (w) => w.player ? (w.tech ? `needs ${link("tech", w.tech)}` : "from the start") : "enemy only";
+  const ammo = (w) => w.resource ? ` · 1 ${esc((RES.get(w.resource) || {}).name || titleCase(w.resource))} per ${fmt(w.perResource)}` : "";
+  const table = (rows, cols) => `<div class="list" style="--cols:${cols.length}"><div class="lr lh"><span>Type</span>${cols.map((c) => `<span class="num">${c[0]}</span>`).join("")}</div>${rows.map((w) => `<div class="lr"><span class="nm">${esc(w.name)}<small>${who(w)}${ammo(w)}</small></span>${cols.map((c) => `<span class="num">${bar(c[1](w), Math.max(...rows.map((x) => c[1](x) || 0)))}</span>`).join("")}</div>`).join("")}</div>`;
+  const special = W.missile.filter((w) => w.emp || w.radiation || w.overrideTech).map((w) => [w.name, [
+    w.emp ? `Radius ${fmt(w.emp.radius)}: −${fmt(w.emp.energyPenalty)} energy production fading over ${fmt(w.emp.duration)} s, up to ${fmt(w.emp.shieldDischarge)} shield damage.` : "",
+    w.radiation ? `Cloud radius ${fmt(w.radiation.range)} for ${fmt(w.radiation.duration)} s; hurts your crew only.` : "",
+    w.overrideTech ? `Enemies swap a normal shot for this one by chance (${link("tech", w.overrideTech)})${w.givenTo && w.givenTo.length ? `: ${w.givenTo.map((f) => link("faction", f)).join(", ")}` : ""}.` : "",
+  ].filter(Boolean).join(" ")]);
+  return `<section class="panel"><h3>Missile types</h3>${table(W.missile, [["Damage", (w) => w.damage], ["Range", (w) => w.range], ["Blast", (w) => w.blastRadius]])}
+    ${kv(special)}</section>
+    <section class="panel"><h3>Fixed gun types</h3>${table(W.fixed, [["Dmg / energy", (w) => w.dpe], ["Shots/s", (w) => w.fireRate], ["Range", (w) => w.range]])}
+    ${kv(W.fixed.filter((w) => w.epsMultiplier !== 1 || w.falloff).map((w) => [w.name, `${w.epsMultiplier !== 1 ? `${fmt(w.epsMultiplier)}× energy and damage per shot` : ""}${w.falloff ? "; damage falls to 5% over its range" : ""}`]))}</section>
+    <section class="panel"><h3>Fighter squadrons</h3>${table(W.fighter, [["Attack range", (w) => w.attackRange]])}
+    ${kv(W.fighter.filter((w) => w.suicide).map((w) => [w.name, "Drones dive into the target and explode"]))}</section>`;
+}
+const kv = (pairs, skin = "") => `<dl class="kv${skin ? " " + skin : ""}">${pairs.filter((p) => p[1] !== undefined && p[1] !== null && p[1] !== "").map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
 const DETAIL = {
   tech(t) {
     const mods = (t.mods || []).map((m) => `${esc(titleCase(m.stat))} ${m.modifier > 0 ? "+" : ""}${fmt(m.modifier)}`).join("<br>");
@@ -382,8 +401,8 @@ const DETAIL = {
       <p class="desc">${gameText(m.desc || "")}</p>
       ${kv([["Category", esc(m.cat || "Not in shipyard")], ["Type", esc(titleCase(m.type))], ["Level", m.lvl], ["Hexes", fmt(m.size)], ["Health", fmt(m.hp)], ["Mass", fmt(m.mass)],
         ["Limit per ship", m.limit ? fmt(m.limit) : undefined], ["Rotatable", m.rot ? undefined : "No"], ["Requires research", m.tech ? link("tech", m.tech) : "—"],
-        ["Buildable", m.build ? "Yes" : "No (developer / experimental)"], ["Build cost", cost(m.cost)]])}
-      ${m.stats ? `<h4>Stats (base)</h4>${kv(m.stats.map((s) => [s.l.startsWith("stat_") ? s.l : titleCase(s.l), `${fmt(s.v)} <small>${esc(s.u)}</small>`]))}` : ""}
+        ["Buildable", m.build ? "Yes" : "No (developer / experimental)"], ["Build cost", cost(m.cost)]], "mod")}
+      ${m.stats ? `<h4>Stats (base)</h4>${kv(m.stats.map((s) => [s.l.startsWith("stat_") ? s.l : titleCase(s.l), `${fmt(s.v)} <small>${esc(s.u)}</small>`]), "mod")}` : ""}
       ${ships.length ? `<h4>Used in ${ships.length} designs</h4><ul class="links">${groupByName("ship", ships)}</ul>` : ""}`;
   },
   ship(d) {
@@ -394,7 +413,10 @@ const DETAIL = {
       ${kv([["Faction", d.fac ? link("faction", d.fac) : undefined], ["Story", link("story", d.story)], ["Hull", `${fmt(t.hullSizeUsed)} / ${fmt(t.hullSizeCap)}`], ["Bridge", link("module", t.bridge)],
         ["Health", fmt(t.maxHealth)], ["Mass", fmt(t.mass)], ["Thrust", fmt(t.thrust)], ["Top speed", fmt(t.topSpeed)], ["Turn rate", fmt(t.turnRate) + "°/s"],
         ["Energy", `${fmt(t.energyProduction)} GJ/s, ${fmt(t.energyReserves)} GJ stored`], ["Shields", t.shieldMax ? fmt(t.shieldMax) : undefined],
-        ["Plasma DPS", t.plasmaDps ? fmt(t.plasmaDps) : undefined], ["Crew", t.crew ? fmt(t.crew) : undefined], ["Build cost", cost(Object.entries(t.buildCost || {}))]])}
+        ["Plasma DPS", t.plasmaDps ? fmt(t.plasmaDps) : undefined],
+        ["Fixed gun DPS", t.fixedDps ? `${fmt(t.fixedDps)} <small>${esc(weaponName("fixed", t.fixedType))}</small>` : undefined],
+        ["Missiles", t.missileMax ? `${fmt(t.missileMax)} max, ${fmt(t.missileProd)}/s <small>${esc(weaponName("missile", t.missileType))}, ${fmt(t.missileDamage)} dmg each</small>` : undefined],
+        ["Crew", t.crew ? fmt(t.crew) : undefined], ["Build cost", cost(Object.entries(t.buildCost || {}))]], "mod")}
       <p class="note">Base values: no research, faction or crew bonuses; full health.</p>
       <h4>${d.cells.length} modules</h4><ul class="links">${[...counts].map(([m, n]) => `<li>${link("module", m)}${n > 1 ? ` <small>×${n}</small>` : ""}</li>`).join("")}</ul>`;
   },
@@ -436,7 +458,8 @@ const DETAIL = {
   },
   region(r) {
     const TYPE = { Planet: "Planets", Star: "Stars", CelestialArtifact: "Artifacts", ShipSpawner: "Ships and stations", Flinger: "Flingers", WarpNexus: "Warp nexus", RandomStarSystem: "Random systems",
-      ObstacleField: "Obstacle fields", StartingSphere: "Faction spheres", Comet: "Comets", Wormhole: "Wormholes", Blackhole: "Black holes", DropBox: "Containers", EncounterSpawner: "Encounters", DistortionEddy: "Distortion eddies" };
+      ObstacleField: "Obstacle fields", StartingSphere: "Faction spheres", Comet: "Comets", Wormhole: "Wormholes", Blackhole: "Black holes", DropBox: "Containers", EncounterSpawner: "Encounters", DistortionEddy: "Distortion eddies",
+      MarkerPersistent: "Markers", WormholeStabilizer: "Wormhole stabilizers", VisiblePersistent: "Other objects" };
     const groups = new Map();
     for (const e of r.items || []) {
       const l = groups.get(e.type) || [];
@@ -456,7 +479,7 @@ const DETAIL = {
     };
     return `<p class="desc">${esc(r.desc || "")}</p>${kv([["Story", link("story", r.story)], ["Placement", r.proc ? "Placed at random while exploring" : "Placed by the story"], ["Sectors", r.sectors]])}
       <p class="note">Regions are placed relative to the player during play, so map positions differ per game; sectors are offsets inside the region.</p>
-      ${[...groups].map(([t, l]) => `<h4>${esc(TYPE[t] || titleCase(t))} (${l.length})</h4><ul class="src">${l.map(line).join("")}</ul>`).join("")}`;
+      ${[...groups].map(([t, l]) => `<h4>${esc(TYPE[t] || t.replace(/([a-z])([A-Z])/g, "$1 $2"))} (${l.length})</h4><ul class="src">${l.map(line).join("")}</ul>`).join("")}`;
   },
   artifact(a) {
     const an = BY.anomaly.get(a.anomaly);
@@ -517,8 +540,8 @@ function route() {
   if (sec !== state.section) {
     state.section = sec;
     state.f = {};
-    $("#section").value = sec;
   }
+  $("#section").value = sec;
   renderList();
   if (parts.length >= 3) renderOverlay(parts[1], decodeURIComponent(parts.slice(2).join("/")));
   else closeOverlay();

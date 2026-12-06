@@ -88,8 +88,10 @@ a.lr:active, a.lr:hover { background: var(--panel-2); }
 .split { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .kv { display: grid; grid-template-columns: minmax(100px, 38%) 1fr; gap: 4px 12px; margin: 6px 0; }
 .kv { padding: 4px 6px; }
-.kv dt { color: #d6efed; opacity: .75; font-size: 13px; }
-.kv dd { margin: 0; }
+/* text colours from the game panel each box mirrors (06_ui.md): inset box #ffffff, module details #acfdff */
+.kv dt { color: #ffffff; opacity: .8; font-size: 13px; }
+.kv dd { margin: 0; color: #ffffff; }
+.kv.mod dt, .kv.mod dd { color: #acfdff; }
 .links, .src, .rw, .log { margin: 0; padding-left: 18px; }
 .links li, .src li, .rw li { margin: 3px 0; }
 .log li { margin: 6px 0; }

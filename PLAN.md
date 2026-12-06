@@ -2,6 +2,9 @@
 
 ## Status
 - 2026-12-06: **P0 live** https://misterwtheface-oss.github.io/starcom-codex/ (steps 1-6 done; pwa_check pass, build --strict clean).
+- 2026-12-06 session 3: phone tour of every section + detail; fixes (section picker on first load, region headings,
+  module key stat, module/ship panels = game module-details skin, panel text colours); Reference gains weapon types;
+  ship totals gain fixed-gun DPS + missiles. pwa_check pass.
 - Data: 189 techs, 108 modules, 218 ships / blueprints, 146 items, 371 missions (named ones shown), 255 anomalies,
   225 conversations, 206 discoveries, 65 factions, 101 regions, 38 artifacts; data.js 2.6 MB, art 23 MB (art cached on view).
 

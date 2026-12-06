@@ -85,7 +85,7 @@ meta = load('meta')
 techs_x, modules_x, items_x, designs_x = load('techs'), load('modules'), load('items'), load('designs')
 missions_x, anomalies_x, convos_x, disc_x = load('missions'), load('anomalies'), load('conversations'), load('discoveries')
 factions_x, regions_x, artifacts_x, stories_x = load('factions'), load('regions'), load('artifacts'), load('stories')
-display_x, crew_x = load('display'), load('crew')
+display_x, crew_x, weapons_x = load('display'), load('crew'), load('weapons')
 
 # ---------------------------------------------------------------- rows
 
@@ -202,6 +202,13 @@ ref = {'stats': display_x['stats'], 'shown': display_x['displayed_stats'], 'cats
        'types': display_x['module_types'], 'rules': display_x['percentile_rules'], 'units': display_x['units'],
        'resources': resources, 'crew': crew_x}
 
+# weapon types (extract notes/research_weapon_variants.json); factions limited to the shipped ones
+_fac_ids = {f['id'] for f in factions}
+weapons = {k: [clean({**{x: y for x, y in w.items() if x not in ('factions', 'overrideGivenTo', 'id', 'kind')},
+                      'factions': [f for f in w['factions'] if f in _fac_ids],
+                      'givenTo': [f for f in w.get('overrideGivenTo', []) if f in _fac_ids]})
+               for w in weapons_x[k]] for k in ('missile', 'fixed', 'fighter')}
+
 # ---------------------------------------------------------------- guards: cross references
 
 ids = {'tech': {t['id'] for t in techs}, 'module': {m['id'] for m in modules}, 'item': {i['id'] for i in items},
@@ -215,6 +222,10 @@ def need(kind, i, what):
         errors.append(f'{what}: unknown {kind} {i}')
 
 
+for k, rows in weapons.items():
+    for w in rows:
+        need('tech', w.get('tech'), f"weapon {k}:{w['type']}")
+        need('tech', w.get('overrideTech'), f"weapon {k}:{w['type']}")
 for t in techs:
     need('tech', t.get('parent'), f"tech {t['id']}")
     for m in t.get('unlocks', []):
@@ -332,7 +343,7 @@ css.append(':root{' + ''.join(f'--{k}:{v};' for k, v in {
 # app element -> survey panel (06_ui.md: which game screen each one mirrors)
 SKIN = [('.panel,.treebox', 'inner_panel'), ('.kv', 'inset_box'), ('#section,#q,#filters select', 'input_field'),
         ('.back', 'button'), ('.ov-h', 'window_header'), ('.d-pc', 'dialogue_response'), ('.d-hint', 'hint_box'),
-        ('a.lr', 'resource_row'), ('.d-npc', 'inset_box')]
+        ('a.lr', 'resource_row'), ('.d-npc', 'inset_box'), ('.kv.mod', 'module_details')]
 for sel, pname in SKIN:
     p = P.get(pname)
     if not p or not p.get('sprite'):
@@ -394,7 +405,7 @@ with open(os.path.join(APP, 'data', 'ui.css'), 'w', encoding='utf-8', newline='\
 SC = {'meta': {'game': meta['game'], 'build': meta['steam_build'], 'stories': len(stories)}, 'techs': techs,
       'modules': modules, 'designs': designs, 'items': items, 'missions': missions, 'anomalies': anomalies, 'convos': convos,
       'discoveries': discoveries, 'factions': factions, 'regions': regions, 'artifacts': artifacts, 'stories': stories,
-      'ref': ref, 'ui': ui, 'search': search}
+      'ref': ref, 'weapons': weapons, 'ui': ui, 'search': search}
 sh.check(shipped)
 body = json.dumps(SC, ensure_ascii=False, separators=(',', ':'))
 if len(body) > BUDGET:

@@ -1,5 +1,5 @@
 {
-"v": "38e03454",
+"v": "5f9a1c81",
 "urls": [
 "assets/anom-th/Kepler_Stories_ALPHA_Sprites_Anomalies_CargoHauler.webp?v=54ed0a08",
 "assets/anom-th/Kepler_Stories_ARRIVAL_Sprites_Anomalies_CanyonHideaway.webp?v=c624d8e0",
@@ -574,6 +574,7 @@
 "assets/ui/input_field.webp?v=53206356",
 "assets/ui/inset_box.webp?v=74c28c34",
 "assets/ui/logo.webp?v=55f2f64e",
+"assets/ui/module_details.webp?v=8bf0ec0e",
 "assets/ui/resource_row.webp?v=a609ae46",
 "assets/ui/tech_node_0.webp?v=47ae6077",
 "assets/ui/tech_node_1.webp?v=3716af03",
@@ -593,8 +594,8 @@
 "assets/ui/tech_node_8.webp?v=5add7f3d",
 "assets/ui/tech_node_9.webp?v=35f10cd8",
 "assets/ui/window_header.webp?v=1c2dd24e",
-"data/ui.css?v=b03c94c3",
-"data/data.js?v=fac6ed9f",
+"data/ui.css?v=8e9ac7b2",
+"data/data.js?v=f5a19272",
 "assets/app/apple-touch-icon.png?v=7a2fbe3d",
 "assets/app/icon-192.png?v=e31f788d",
 "assets/app/icon-512-maskable.png?v=b94c79af",

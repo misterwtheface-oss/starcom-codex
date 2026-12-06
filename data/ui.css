@@ -14,6 +14,7 @@
 .d-hint{border-style:solid;border-width:36px 36px 36px 36px;border-image:url("../assets/ui/hint_box.webp?v=2f90ce5b") 60 60 60 60 fill / 36px 36px 36px 36px stretch;background:none}
 a.lr{border-style:solid;border-width:2px 2px 2px 2px;border-image:url("../assets/ui/resource_row.webp?v=a609ae46") 4 4 4 4 fill / 2px 2px 2px 2px stretch;background:none}
 .d-npc{border-style:solid;border-width:3px 3px 3px 3px;border-image:url("../assets/ui/inset_box.webp?v=74c28c34") 10 10 10 10 fill / 3px 3px 3px 3px stretch;background:none}
+.kv.mod{border-style:solid;border-width:10px 10px 10px 10px;border-image:url("../assets/ui/module_details.webp?v=8bf0ec0e") 16 16 16 16 fill / 10px 10px 10px 10px stretch;background:none}
 .tt.br0{border-style:solid;border-width:10px;border-image:url("../assets/ui/tech_node_0.webp?v=47ae6077") 16 16 16 16 fill / 10px stretch}
 .tt.br1{border-style:solid;border-width:10px;border-image:url("../assets/ui/tech_node_1.webp?v=3716af03") 16 16 16 16 fill / 10px stretch}
 .tt.br2{border-style:solid;border-width:10px;border-image:url("../assets/ui/tech_node_2.webp?v=ebc49284") 16 16 16 16 fill / 10px stretch}
