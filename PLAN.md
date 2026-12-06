@@ -1,7 +1,9 @@
 # Starcom Codex — PLAN
 
 ## Status
-- 2026-12-06: P0 build started (PRD, SPEC, data build, app, PWA, deploy).
+- 2026-12-06: **P0 live** https://misterwtheface-oss.github.io/starcom-codex/ (steps 1-6 done; pwa_check pass, build --strict clean).
+- Data: 189 techs, 108 modules, 218 ships / blueprints, 146 items, 371 missions (named ones shown), 255 anomalies,
+  225 conversations, 206 discoveries, 65 factions, 101 regions, 38 artifacts; data.js 2.6 MB, art 23 MB (art cached on view).
 
 ## Steps
 1. Data build `tools/build_data.py` (SPEC 2-3) with strict guards — P0
@@ -13,4 +15,7 @@
 7. Skill-check odds calculator — P1
 
 ## Next
-- Finish P0 and deploy.
+- P1: skill-check odds calculator (rule in the extract: SkillCheckResolver.cs:107-148).
+- Check a few ship totals against the in-game stats panel.
+- P2: other languages (i18n files already in the extract's data/app/i18n).
+- Cloudflare beacon only at public release announcement (A-analytics).
