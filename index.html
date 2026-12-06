@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Starcom Codex</title>
+<meta name="description" content="Codex for Starcom: Unknown Space: research, modules, ships, items, missions, anomalies, factions and more.">
+<meta name="theme-color" content="#05080c">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png?v=e31f788d">
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png?v=7a2fbe3d">
+<link rel="manifest" href="manifest.webmanifest?v=b014a5ea">
+<link rel="stylesheet" href="styles.css?v=625f58b5">
+<link rel="stylesheet" href="data/ui.css?v=b03c94c3">
+</head>
+<body>
+<header id="top">
+  <a href="#/" class="brand">Starcom<span> Codex</span></a>
+  <select id="section" aria-label="Section"></select>
+  <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" aria-label="Search">
+</header>
+<div id="filters"></div>
+<main id="main"></main>
+<div id="overlay-root" class="hidden"></div>
+<script src="data/data.js?v=fac6ed9f"></script>
+<script src="app.js?v=a32bc7f3"></script>
+<script>
+// installable app + offline (sw.js); https only, so local http previews never cache
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.ready.then((reg) => {
+    (reg.active || navigator.serviceWorker.controller)?.postMessage({ type: "precache" });
+  });
+}
+</script>
+</body>
+</html>

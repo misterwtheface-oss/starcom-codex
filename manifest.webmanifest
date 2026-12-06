@@ -1,0 +1,28 @@
+{
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "name": "Starcom Codex",
+  "short_name": "Starcom Codex",
+  "background_color": "#05080c",
+  "theme_color": "#05080c",
+  "icons": [
+    {
+      "src": "assets/app/icon-192.png?v=e31f788d",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/app/icon-512.png?v=ace2a3a2",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/app/icon-512-maskable.png?v=b94c79af",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
