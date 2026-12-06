@@ -167,6 +167,35 @@ function hexSvg(cells, opts = {}) {
   return `<svg class="hexes${opts.small ? " small" : ""}" viewBox="${x0.toFixed(2)} ${y0.toFixed(2)} ${(x1 - x0).toFixed(2)} ${(y1 - y0).toFixed(2)}" role="img">${out}</svg>`;
 }
 
+// ---------------------------------------------------------------- skill-check odds (F12)
+// Rule from the extract (notes/research_skill_check.json): x = clamp(roll + (skill - difficulty) x perPoint, 0, 1),
+// roll uniform 0..1; outcome = min(n - 1, floor(n x (1 - x))) over the n outcomes, best first.
+const SKILL_KEY = "sc.skill";
+const skillLevel = () => localStorage.getItem(SKILL_KEY) || "";
+function outcomeOdds(skill, difficulty, n) {
+  const m = (skill - difficulty) * D.ref.crew.skillCheck.perPoint;
+  return Array.from({ length: n }, (_, i) => {
+    const lo = i === n - 1 ? -Infinity : (n - 1 - i) / n - m; // roll above lo ...
+    const hi = i === 0 ? Infinity : (n - i) / n - m; // ... and up to hi picks outcome i
+    return Math.max(0, Math.min(1, hi) - Math.max(0, lo));
+  });
+}
+function applyOdds(root) {
+  const v = skillLevel();
+  for (const el of root.querySelectorAll(".chk .mod")) {
+    const d = +el.dataset.d;
+    el.textContent = v === "" ? "" : ` · modifier ${(+v - d) * 5 > 0 ? "+" : ""}${(+v - d) * 5}%`; // SkillResponse.cs:23-66
+  }
+  for (const ol of root.querySelectorAll("ol.outcomes")) {
+    const items = [...ol.children];
+    const p = v === "" ? [] : outcomeOdds(+v, +ol.dataset.d, items.length);
+    items.forEach((li, i) => {
+      const b = li.querySelector(":scope > .oc > .odds");
+      if (b) b.textContent = v === "" ? "" : ` ${Math.round(p[i] * 100)}%`;
+    });
+  }
+}
+
 // ---------------------------------------------------------------- dialogue tree
 function dialogueTree(nodes) {
   if (!nodes || !nodes.length) return "";
@@ -183,7 +212,7 @@ function dialogueTree(nodes) {
     let head = "";
     if (n.t === "npc") head = `<div class="d-npc">${gameText(n.x || "")}</div>`;
     else if (n.t === "pc") head = `<div class="d-pc">&rsaquo; ${gameText(n.x || "")}</div>`;
-    else if (n.t === "check") head = `<div class="d-pc d-check">&rsaquo; ${gameText(n.x || "")} <span class="chk">${skillTag(n.s)} check, difficulty ${fmt(n.d ?? 0)}${n.team ? ", team" : ""}</span></div>`;
+    else if (n.t === "check") head = `<div class="d-pc d-check">&rsaquo; ${gameText(n.x || "")} <span class="chk">${skillTag(n.s)} check, difficulty ${fmt(n.d ?? 0)}${n.team ? ", team" : ""}<b class="mod" data-d="${n.d ?? 0}"></b></span></div>`;
     else if (n.t === "link") {
       const tgt = byId.get(n.l);
       head = `<div class="d-link">&#8617; back to: ${esc(((tgt && tgt.x) || "earlier choice").slice(0, 70))}&hellip;</div>`;
@@ -193,14 +222,16 @@ function dialogueTree(nodes) {
     if (n.rw) head += `<ul class="rw">${n.rw.map((r) => `<li>${rewardLine(r)}</li>`).join("")}</ul>`;
     let body = "";
     if (n.t === "check" && ch.length) {
-      body = `<ol class="outcomes">${ch.map((c, k) => `<li><span class="oc">${k === 0 ? "Best outcome" : k === ch.length - 1 ? "Worst outcome" : "Outcome " + (k + 1)}</span>${render(c, depth + 1)}</li>`).join("")}</ol>`;
+      body = `<ol class="outcomes" data-d="${n.d ?? 0}">${ch.map((c, k) => `<li><span class="oc">${k === 0 ? "Best outcome" : k === ch.length - 1 ? "Worst outcome" : "Outcome " + (k + 1)}<b class="odds"></b></span>${render(c, depth + 1)}</li>`).join("")}</ol>`;
     } else if (ch.length) body = ch.map((c) => render(c, depth + 1)).join("");
     if (n.t === "root" || n.t === "group") return body;
     if (depth > 0 && n.t === "pc" && ch.length) return `<details class="d-branch"><summary>${head}</summary>${body}</details>`;
     return head + body;
   };
   const roots = kids.get(-1) || [];
-  return `<div class="dlg">${roots.map((r) => render(r, 0)).join("")}</div>`;
+  const pick = nodes.some((n) => n.t === "check")
+    ? `<label class="fl skillpick"><span>Your skill</span><select data-skill>${["", ...Array.from({ length: 61 }, (_, i) => String(i))].map((v) => `<option value="${v}"${v === skillLevel() ? " selected" : ""}>${v === "" ? "—" : v}</option>`).join("")}</select></label>` : "";
+  return `${pick}<div class="dlg">${roots.map((r) => render(r, 0)).join("")}</div>`;
 }
 
 // ---------------------------------------------------------------- sections
@@ -520,6 +551,7 @@ function renderOverlay(kind, id) {
     <header class="ov-h"><button class="back" data-close aria-label="Back">&#8249;</button>${img ? thumb(img, "ov-ic") : ""}<h2>${esc(nameOf(kind, id))}</h2></header>
     <div class="ov-b">${DETAIL[kind](r)}</div></article>`;
   root.classList.remove("hidden");
+  applyOdds(root);
   const b = $(".ov-b", root);
   b.scrollTop = overlayScroll.get(location.hash) || 0;
   b.addEventListener("scroll", () => overlayScroll.set(location.hash, b.scrollTop), { passive: true });
@@ -575,6 +607,12 @@ $("#filters").addEventListener("change", (e) => {
   if (!k) return;
   state.f[k] = e.target.value;
   renderList();
+});
+document.addEventListener("change", (e) => {
+  if (!e.target.matches("select[data-skill]")) return;
+  localStorage.setItem(SKILL_KEY, e.target.value);
+  for (const s of document.querySelectorAll("select[data-skill]")) s.value = e.target.value;
+  applyOdds(document); // in place: no re-render, no scroll jump (A-no-scroll-reset)
 });
 document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-open]");

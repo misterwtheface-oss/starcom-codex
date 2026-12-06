@@ -7,7 +7,7 @@
 :root{--text:#c4fffc;--dim:#90aba9;--accent-2:#ffd8a2;--bad:#ff7274;--good:#51ffdd;--accent:#b6ffff;--panel:#101818e2;}
 .panel,.treebox{border-style:solid;border-width:10px 10px 10px 10px;border-image:url("../assets/ui/inner_panel.webp?v=53b52d46") 16 16 16 16 fill / 10px 10px 10px 10px stretch;background:none}
 .kv{border-style:solid;border-width:3px 3px 3px 3px;border-image:url("../assets/ui/inset_box.webp?v=74c28c34") 10 10 10 10 fill / 3px 3px 3px 3px stretch;background:none}
-#section,#q,#filters select{border-style:solid;border-width:3px 3px 3px 3px;border-image:url("../assets/ui/input_field.webp?v=53206356") 10 10 10 10 fill / 3px 3px 3px 3px stretch;background:none}
+#section,#q,#filters select,.skillpick select{border-style:solid;border-width:3px 3px 3px 3px;border-image:url("../assets/ui/input_field.webp?v=53206356") 10 10 10 10 fill / 3px 3px 3px 3px stretch;background:none}
 .back{border-style:solid;border-width:5px 5px 5px 5px;border-image:url("../assets/ui/button.webp?v=f8abde5a") 9 8 8 8 fill / 5px 5px 5px 5px stretch;background:none}
 .ov-h{border-style:solid;border-width:4px 8px 0px 29px;border-image:url("../assets/ui/window_header.webp?v=1c2dd24e") 7 13 0 48 fill / 4px 8px 0px 29px stretch;background:none}
 .d-pc{border-style:solid;border-width:5px 5px 5px 5px;border-image:url("../assets/ui/dialogue_response.webp?v=f8abde5a") 9 8 8 8 fill / 5px 5px 5px 5px stretch;background:none}

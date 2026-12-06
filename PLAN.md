@@ -15,10 +15,10 @@
 4. Game-native styling from 06_ui.md (SPEC 5) — P0
 5. PWA: sw.js, manifest, icons, precache; cache-bust hook — P0
 6. Phone screenshots (tools/app/shot.py), pwa_check, push, Pages live — P0
-7. Skill-check odds calculator — P1
+7. Skill-check odds calculator — P1 (done)
 
 ## Next
-- P1: skill-check odds calculator (rule in the extract: SkillCheckResolver.cs:107-148).
+- P1 skill-check odds calculator: done 2026-12-06 (dialogue "Your skill" drop-down; rule in extract notes/research_skill_check.json).
 - Check a few ship totals against the in-game stats panel.
 - P2: other languages (i18n files already in the extract's data/app/i18n).
 - Cloudflare beacon only at public release announcement (A-analytics).

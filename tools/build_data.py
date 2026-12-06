@@ -341,7 +341,7 @@ css.append(':root{' + ''.join(f'--{k}:{v};' for k, v in {
     'panel': (P.get('station_window_body') or {}).get('color', '#101818e2')}.items()) + '}')
 
 # app element -> survey panel (06_ui.md: which game screen each one mirrors)
-SKIN = [('.panel,.treebox', 'inner_panel'), ('.kv', 'inset_box'), ('#section,#q,#filters select', 'input_field'),
+SKIN = [('.panel,.treebox', 'inner_panel'), ('.kv', 'inset_box'), ('#section,#q,#filters select,.skillpick select', 'input_field'),
         ('.back', 'button'), ('.ov-h', 'window_header'), ('.d-pc', 'dialogue_response'), ('.d-hint', 'hint_box'),
         ('a.lr', 'resource_row'), ('.d-npc', 'inset_box'), ('.kv.mod', 'module_details')]
 for sel, pname in SKIN:
