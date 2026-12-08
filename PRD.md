@@ -24,6 +24,7 @@ possible. Phone first, works offline once loaded, live on GitHub Pages (auto-dep
 | F10 | Game-native look: the game's panels, fonts, colours, icons (06_ui.md survey) | P0 |
 | F11 | Installable + offline (service worker, precache of data + UI; art cached on view) | P0 |
 | F12 | Skill-check odds calculator for a chosen skill level | P1 |
+| F14 | Trading: pick a race, relationship and crew Xenoculture; the game's sell / buy prices per resource with good / bad deals highlighted, artifacts for sale and (Guild Traders) artifacts they buy | P1 |
 | F13 | Other languages (i18n files exist for 14 languages) | P2 |
 
 ## Out of scope

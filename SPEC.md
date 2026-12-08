@@ -18,7 +18,7 @@ Static SPA (no framework, no npm deps): `index.html`, `styles.css`, `app.js`, `d
 
 ## 3. `window.SC` shape
 `{meta, techs, modules, designs, items, missions, anomalies, convos, discoveries, factions, regions, artifacts,
-crew, ref, stories, search}`. Each row: `id`, `name`, short field names; images as stamped paths (`img`, `th`).
+crew, ref, stories, weapons, trade, search}`. Each row: `id`, `name`, short field names; images as stamped paths (`img`, `th`).
 `search`: `[[kind, id, haystack]]` lowercased name + all text (descriptions, analysis, dialogue, log).
 
 ## 4. Screens
@@ -33,6 +33,13 @@ crew, ref, stories, search}`. Each row: `id`, `name`, short field names; images 
   list, totals table (base values note), faction.
 - **Dialogue:** nested tree; NPC text, player choices, skill checks (skill icon, difficulty, outcomes listed best
   first), links ("goes to ..."), rewards inline.
+- **Trading (F14):** filters Race (the 12 campaign traders) / Relationship / Crew Xenoculture (remembered in
+  localStorage `sc.trade.*`). Game trade-window layout: resource rows "They have ≈" (typical stock) and "Our Sell / Buy
+  Price" in the trader's currency (2 decimals under 100, else 1; TradeResourceRow.cs:83-90). Prices come pre-cut from
+  the extract (`SC.trade`, tools/build_trade.py); the app only applies the cut constants. Sell coloured
+  `--trade-good` when the race likes the resource, `--trade-bad` when it dislikes it (buy the reverse; game
+  uiColors tradeSurplus / tradeDeficit); ★ = best place in the game. Artifacts for sale (with the mission that adds
+  them) and artifacts they buy (fixed prices).
 - **Search results:** grouped by section, snippet around the match.
 
 ## 5. Game-native UI

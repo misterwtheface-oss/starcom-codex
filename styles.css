@@ -134,3 +134,12 @@ a.lr:active, a.lr:hover { background: var(--panel-2); }
   .ov { inset: 4vh 0 4vh auto; width: min(720px, 100%); border-left: 1px solid var(--line); }
   main { padding: 12px 16px 60px; }
 }
+/* trading page: the game's trade window (TradeResourceRow price spread; uiColors tradeSurplus / tradeDeficit) */
+.trade .th-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.trade .th-head h3 { margin: 0 0 2px; text-transform: none; letter-spacing: 0; font-size: 15px; }
+.trade .th-head small { color: var(--dim); }
+.tp { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text); }
+.tp b { font-weight: 500; }
+.tg { color: var(--trade-good); }
+.tb { color: var(--trade-bad); }
+.tnote { font-size: 12px; color: var(--dim); margin: 8px 0 0; }

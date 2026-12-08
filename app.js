@@ -171,6 +171,10 @@ function hexSvg(cells, opts = {}) {
 // Rule from the extract (notes/research_skill_check.json): x = clamp(roll + (skill - difficulty) x perPoint, 0, 1),
 // roll uniform 0..1; outcome = min(n - 1, floor(n x (1 - x))) over the n outcomes, best first.
 const SKILL_KEY = "sc.skill";
+// trading page choices (relationship = the faction's disposition to the player; story scripts move it in 0.5-2 steps)
+const TRADE_REL = [["-2", "Hostile (−2)"], ["-1", "Unfriendly (−1)"], ["0", "Neutral (0)"], ["0.5", "Warm (+0.5)"], ["1", "Friendly (+1)"],
+  ["1.5", "Friendly (+1.5)"], ["2", "Very friendly (+2)"], ["3", "Allied (+3)"]];
+const TRADE_XENO = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40];
 const skillLevel = () => localStorage.getItem(SKILL_KEY) || "";
 function outcomeOdds(skill, difficulty, n) {
   const m = (skill - difficulty) * D.ref.crew.skillCheck.perPoint;
@@ -239,7 +243,7 @@ const SECTIONS = [
   ["research", "Research"], ["modules", "Modules"], ["ships", "Ships"], ["items", "Items"], ["missions", "Missions"],
   ["anomalies", "Anomalies"], ["discoveries", "Discoveries"], ["factions", "Factions"], ["regions", "Regions"],
   ["artifacts", "Artifacts"], ["conversations", "Conversations"], ["stories", "Story arcs"], ["crew", "Crew"],
-  ["reference", "Reference"],
+  ["trading", "Trading"], ["reference", "Reference"],
 ];
 const state = { section: "research", f: {} };
 const storiesOf = (rows) => [...new Set(rows.map((r) => r.story).filter(Boolean))].sort();
@@ -362,6 +366,39 @@ const RENDER = {
       { key: "skill", label: "Skill", get: (t) => esc(titleCase(String(t.skill).split(" ").pop())) },
       { key: "m", label: "Per crew", bar: 1, get: (t) => t.modifierPer }])}</section>
       <section class="panel"><h3>How crew techs count</h3><dl class="kv">${Object.entries(c.classes).map(([k, v]) => `<dt>${esc(k.replace(/CrewSkillTech|CrewTech/, ""))}</dt><dd>${esc(v.formula || "")}</dd>`).join("")}</dl></section>`;
+  },
+  trading() {
+    const T = D.trade;
+    const pick = (k, d) => state.f[k] ?? localStorage.getItem("sc.trade." + k) ?? d;
+    const tid = pick("trader", T.traders[0].id), rel = pick("rel", "0"), xeno = pick("xeno", "0");
+    const t = T.traders.find((x) => x.id === tid) || T.traders[0];
+    $("#filters").innerHTML =
+      selectHtml("trader", "Race", T.traders.map((x) => [x.id, nameOf("faction", x.id)]).sort((a, b) => a[1].localeCompare(b[1])), t.id) +
+      selectHtml("rel", "Relationship", TRADE_REL.map(([v, l]) => [v, l]), rel) +
+      selectHtml("xeno", "Crew Xenoculture", TRADE_XENO.map((v) => [String(v), `${v} total`]), xeno);
+    const c = T.cut, cut = c.base + c.spread / Math.pow(c.per, c.scale * (+rel + c.xenoWeight * +xeno)); // TradeManager.cs:109-114
+    const f = BY.faction.get(t.id) || {}, cur = RES.get(t.cur) || {};
+    const best = new Map(T.res.map((r) => [r.id, r]));
+    const money = (v) => `${fmt(v)}${resIcon(t.cur)}`;
+    const rows = D.ref.resources.filter((r) => t.res[r.id]).sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).map((r) => {
+      const [unit, pref, have] = t.res[r.id], sell = unit / cut, buy = unit * cut;
+      const d = buy < 100 ? 2 : 1; // TradeResourceRow.cs:83-90
+      const b = best.get(r.id) || {};
+      const sc = pref > 0 ? "tg" : pref < 0 ? "tb" : "", bc = pref < 0 ? "tg" : pref > 0 ? "tb" : "";
+      return `<div class="lr"><span class="nm">${resIcon(r.id)}${esc(r.sym || r.name)}</span><span class="num">${have.toLocaleString()}</span>
+        <span class="num tp"><b class="${sc}">${sell.toFixed(d)}${b.best === t.id ? "★" : ""}</b> / <b class="${bc}">${buy.toFixed(d)}${b.cheap === t.id ? "★" : ""}</b></span></div>`;
+    }).join("");
+    const where = [...new Set((t.where || []).map((w) => w.k === "anomaly" ? "at " + link("anomaly", w.r) : "by hailing them"))].join(", ");
+    const port = f.actors && f.actors[0] && f.actors[0].th;
+    const stock = (t.stock || []).map(([id, u, m]) => `<div class="lr"><span class="nm">${link("item", id)}${m ? `<small>added after ${link("mission", m)}</small>` : ""}</span><span class="num">${money(Math.ceil(u * cut))}</span></div>`).join("");
+    const buys = (t.buys || []).map(([id, p]) => `<div class="lr"><a class="nm" data-open="item:${esc(id)}">${esc(nameOf("item", id))}</a><span class="num">${money(p)}</span></div>`).join("");
+    return `<section class="panel trade"><div class="th-head">${thumb(port)}<div><h3>${link("faction", t.id, nameOf("faction", t.id) + " Trade Currency: " + (cur.name || titleCase(t.cur)) + (cur.sym ? ` (${cur.sym})` : ""))}</h3>
+        <small>Trade ${where} · trader's cut ${cut.toFixed(2)}× · ${t.buys ? "buys artifacts" : "doesn't buy artifacts"}</small></div></div>
+      <div class="list" style="--cols:2"><div class="lr lh"><span>Resource</span><span class="num">They have ≈</span><span class="num">Our Sell / Buy Price</span></div>${rows}</div>
+      <p class="tnote"><b class="tg">Yellow</b> = good deal here (they pay extra / sell cheap) · <b class="tb">Red</b> = bad deal here · ★ = best in the game.
+        If the game shows a higher price than this, they are short of it: sell it, don't buy it. That lasts the whole save.</p></section>
+      ${stock ? `<section class="panel"><h3>Artifacts for sale</h3><div class="list" style="--cols:1">${stock}</div></section>` : ""}
+      ${buys ? `<section class="panel"><h3>Artifacts they buy</h3><p class="tnote">Fixed prices: relationship and Xenoculture don't change them.</p><div class="list" style="--cols:1">${buys}</div></section>` : ""}`;
   },
   reference() {
     const r = D.ref;
@@ -606,6 +643,7 @@ $("#filters").addEventListener("change", (e) => {
   const k = e.target.dataset.f;
   if (!k) return;
   state.f[k] = e.target.value;
+  if (state.section === "trading") localStorage.setItem("sc.trade." + k, e.target.value); // remembered between visits
   renderList();
 });
 document.addEventListener("change", (e) => {

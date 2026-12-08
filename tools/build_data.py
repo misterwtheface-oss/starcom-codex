@@ -209,6 +209,16 @@ weapons = {k: [clean({**{x: y for x, y in w.items() if x not in ('factions', 'ov
                       'givenTo': [f for f in w.get('overrideGivenTo', []) if f in _fac_ids]})
                for w in weapons_x[k]] for k in ('missile', 'fixed', 'fighter')}
 
+# trading (extract tools/build_trade.py): prices before the trader's cut; the app applies the cut constants
+trade_x = load('trade')
+trade = {'cut': {k: trade_x['cut'][k] for k in ('base', 'spread', 'per', 'scale', 'xenoWeight')},
+         'res': [clean({'id': r['id'], 'best': r.get('bestSell'), 'cheap': r.get('bestBuy')}) for r in trade_x['resources']],
+         'traders': [clean({'id': t['id'], 'cur': t['currency'],
+                            'where': [{'k': w['kind'], 'r': w['ref']} for w in t['where']],
+                            'res': {rid: [round(x['unit'], 5), x['pref'], x['typicalUnits']] for rid, x in t['resources'].items()},
+                            'stock': [[s['id'], s['unit']] + ([s['addedBy']] if s['addedBy'] else []) for s in t['stock']],
+                            'buys': [[b['id'], b['price']] for b in t.get('buys', [])]}) for t in trade_x['traders']]}
+
 # ---------------------------------------------------------------- guards: cross references
 
 ids = {'tech': {t['id'] for t in techs}, 'module': {m['id'] for m in modules}, 'item': {i['id'] for i in items},
@@ -242,6 +252,15 @@ for row_kind, rows, fields in (('item', items, ('given', 'drop', 'trade', 'taken
             for s in r.get(f, []):
                 if s.get('k') in ids:
                     need(s['k'], s.get('r'), f"{row_kind} {r['id']} source")
+for t in trade['traders']:
+    need('faction', t['id'], 'trader')
+    for w in t['where']:
+        need(w['k'], w['r'], f"trader {t['id']}")
+    for s in t.get('stock', []) + t.get('buys', []):
+        need('item', s[0], f"trader {t['id']}")
+    for s in t.get('stock', []):
+        if len(s) > 2:
+            need('mission', s[2], f"trader {t['id']} stock")
 for a in artifacts:
     need('region', a['region'], f"artifact {a['id']}")
     need('anomaly', a.get('anomaly'), f"artifact {a['id']}")
@@ -338,6 +357,7 @@ css.append(':root{' + ''.join(f'--{k}:{v};' for k, v in {
     'text': pal.get('defaultTextColor', '#c4fffc'), 'dim': pal.get('inactiveTextColor', '#90aba9'),
     'accent-2': pal.get('actionTextColor', '#ffd8a2'), 'bad': pal.get('errorTextColor', '#ff7274'),
     'good': pal.get('sufficientResourceColor', '#51ffdd'), 'accent': '#b6ffff',
+    'trade-good': pal.get('tradeSurplusColor', '#fdea7e'), 'trade-bad': pal.get('tradeDeficitColor', '#fd7e6f'),
     'panel': (P.get('station_window_body') or {}).get('color', '#101818e2')}.items()) + '}')
 
 # app element -> survey panel (06_ui.md: which game screen each one mirrors)
@@ -405,7 +425,7 @@ with open(os.path.join(APP, 'data', 'ui.css'), 'w', encoding='utf-8', newline='\
 SC = {'meta': {'game': meta['game'], 'build': meta['steam_build'], 'stories': len(stories)}, 'techs': techs,
       'modules': modules, 'designs': designs, 'items': items, 'missions': missions, 'anomalies': anomalies, 'convos': convos,
       'discoveries': discoveries, 'factions': factions, 'regions': regions, 'artifacts': artifacts, 'stories': stories,
-      'ref': ref, 'weapons': weapons, 'ui': ui, 'search': search}
+      'ref': ref, 'weapons': weapons, 'trade': trade, 'ui': ui, 'search': search}
 sh.check(shipped)
 body = json.dumps(SC, ensure_ascii=False, separators=(',', ':'))
 if len(body) > BUDGET:

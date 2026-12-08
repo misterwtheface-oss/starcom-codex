@@ -18,6 +18,7 @@
 7. Skill-check odds calculator — P1 (done)
 
 ## Next
+- F14 trading page: done 2026-12-07; prices checked against an in-game Goryr trade screen (exact at relationship 0, Xenoculture 3).
 - P1 skill-check odds calculator: done 2026-12-06 (dialogue "Your skill" drop-down; rule in extract notes/research_skill_check.json).
 - Check a few ship totals against the in-game stats panel.
 - P2: other languages (i18n files already in the extract's data/app/i18n).

@@ -16,7 +16,7 @@
   OFFLINE: once the page signals it, the whole precache list is fetched in the background, so the full app works
   offline after one online visit. BUILD is stamped by ../tools/app/stamp_cache.py (pre-commit + data build).
 */
-const BUILD = "5af92aa0";
+const BUILD = "f9e6836e";
 const SHELL = `sc-shell-${BUILD}`;
 const ASSETS = "sc-assets";
 const ART = "sc-art";
